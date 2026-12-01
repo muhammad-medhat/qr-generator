@@ -113,3 +113,63 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+/* Form controls */
+#qr-form select,
+#qr-form input,
+#qr-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.6rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+#qr-form textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+#qr-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+#qr-form fieldset[hidden] {
+  display: none;
+}
+
+#qr-form button {
+  width: 100%;
+}
+
+#qr-form select:focus,
+#qr-form input:focus,
+#qr-form textarea:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+#result {
+  margin-top: 1.5rem;
+}
+
+#preview svg {
+  width: min(100%, 20rem);
+  height: auto;
+  background: white;
+}
+
+#download {
+  margin-top: 1rem;
+}
+
+#download[hidden] {
+  display: none;
+}

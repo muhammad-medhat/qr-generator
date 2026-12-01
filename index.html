@@ -3,26 +3,130 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QR Code Generator</title>
+    <title>QR Studio</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <form id="qr-form">
-      <label for="url">Website URL</label>
-      <input
-        id="url"
-        type="url"
-        required
-        placeholder="https://example.com"
-        autocomplete="url" />
-      <button type="submit">Generate QR code</button>
-    </form>
+    <main class="app">
+      <header>
+        <h1>QR Studio</h1>
+        <p>Create customized QR codes for your customers.</p>
+      </header>
 
-    <div id="preview"></div>
-    <a id="download" download="club21-qr.svg" hidden>Download SVG</a>
-    <p id="status" role="status"></p>
+      <form id="qr-form">
+        <label for="qr-type">QR Code Type</label>
+        <select id="qr-type">
+          <option value="website">Website URL</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="phone">Phone Number</option>
+          <option value="email">Email</option>
+          <option value="wifi">Wi-Fi</option>
+          <option value="text">Plain Text</option>
+          <option value="location">Google Maps Location</option>
+          <option value="social">Social Media</option>
+        </select>
+
+        <div id="qr-fields">
+          <fieldset data-fields="website">
+            <label>Website URL</label>
+            <input
+              name="website"
+              type="url"
+              data-required
+              placeholder="https://example.com" />
+          </fieldset>
+
+          <fieldset data-fields="whatsapp" hidden>
+            <label>WhatsApp Number (with country code)</label>
+            <input
+              name="whatsapp"
+              type="tel"
+              data-required
+              placeholder="201000000000" />
+            <label>Prefilled Message (optional)</label>
+            <textarea name="whatsappMessage" placeholder="Hello!"></textarea>
+          </fieldset>
+
+          <fieldset data-fields="phone" hidden>
+            <label>Phone Number</label>
+            <input
+              name="phone"
+              type="tel"
+              data-required
+              placeholder="+201000000000" />
+          </fieldset>
+
+          <fieldset data-fields="email" hidden>
+            <label>Email Address</label>
+            <input
+              name="email"
+              type="email"
+              data-required
+              placeholder="hello@example.com" />
+            <label>Subject (optional)</label>
+            <input name="subject" placeholder="Subject" />
+            <label>Message (optional)</label>
+            <textarea name="message"></textarea>
+          </fieldset>
+
+          <fieldset data-fields="wifi" hidden>
+            <label>Network Name (SSID)</label>
+            <input name="ssid" data-required placeholder="My WiFi" />
+
+            <label>Security</label>
+            <select name="security" id="wifi-security">
+              <option value="WPA">WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">No Password</option>
+            </select>
+
+            <label>Password</label>
+            <input
+              name="password"
+              id="wifi-password"
+              type="text"
+              placeholder="Wi-Fi password" />
+          </fieldset>
+
+          <fieldset data-fields="text" hidden>
+            <label>Text Content</label>
+            <textarea
+              name="text"
+              data-required
+              placeholder="Enter your text..."></textarea>
+          </fieldset>
+
+          <fieldset data-fields="location" hidden>
+            <label>Google Maps URL</label>
+            <input
+              name="location"
+              type="url"
+              data-required
+              placeholder="https://maps.google.com/..." />
+          </fieldset>
+
+          <fieldset data-fields="social" hidden>
+            <label>Social Media Profile URL</label>
+            <input
+              name="social"
+              type="url"
+              data-required
+              placeholder="https://instagram.com/username" />
+          </fieldset>
+        </div>
+
+        <button type="submit">Generate QR Code</button>
+      </form>
+
+      <section id="result" aria-live="polite">
+        <div id="preview"></div>
+        <a id="download" hidden>Download SVG</a>
+        <p id="status" role="status"></p>
+      </section>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-    <script src="./script.js"></script>
+    <script src="./scripts/qr-types.js"></script>
+    <script src="./scripts/script.js"></script>
   </body>
 </html>
