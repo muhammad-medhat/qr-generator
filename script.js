@@ -1,28 +1,59 @@
 const form = document.querySelector("#qr-form");
-const url = document.querySelector("#url");
+const urlInput = document.querySelector("#url");
 const preview = document.querySelector("#preview");
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
 
+let currentDownloadUrl = null;
+
 function generate() {
   preview.replaceChildren();
   download.hidden = true;
-  download.download = `${new URL(url.value.trim()).hostname}-qr.svg`;
+  status.textContent = "";
+
+  if (currentDownloadUrl) {
+    URL.revokeObjectURL(currentDownloadUrl);
+    currentDownloadUrl = null;
+  }
 
   try {
-    const qr = qrcode(0, "M"); // Automatic grid size, medium error correction
-    qr.addData(new URL(url.value.trim()).href, "Byte");
+    const value = urlInput.value.trim();
+
+    if (!value) {
+      throw new Error("Please enter a website URL.");
+    }
+
+    const parsedUrl = new URL(value);
+
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+      throw new Error("Please enter a valid HTTP or HTTPS URL.");
+    }
+
+    const qr = qrcode(0, "M");
+
+    qr.addData(parsedUrl.href, "Byte");
     qr.make();
 
-    const svg = qr.createSvgTag({ cellSize: 6, margin: 24 });
+    const svg = qr.createSvgTag({
+      cellSize: 6,
+      margin: 4,
+    });
+
     preview.innerHTML = svg;
-    download.href =
-      "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+
+    const blob = new Blob([svg], {
+      type: "image/svg+xml;charset=utf-8",
+    });
+
+    currentDownloadUrl = URL.createObjectURL(blob);
+
+    download.href = currentDownloadUrl;
+    download.download = `${parsedUrl.hostname}-qr.svg`;
     download.hidden = false;
-    status.textContent = "";
-  } catch {
-    status.textContent =
-      "Could not generate the code. Check the URL length and that the QR library loaded.";
+
+    status.textContent = "QR code generated successfully.";
+  } catch (error) {
+    status.textContent = error.message || "Could not generate the QR code.";
   }
 }
 
@@ -30,5 +61,3 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   generate();
 });
-
-generate();
