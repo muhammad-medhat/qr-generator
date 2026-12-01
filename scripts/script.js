@@ -3,13 +3,16 @@ const typeSelect = document.querySelector("#qr-type");
 const preview = document.querySelector("#preview");
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
-
 const wifiSecurity = document.querySelector("#wifi-security");
 const wifiPassword = document.querySelector("#wifi-password");
 
+const foregroundColor = document.querySelector("#qr-foreground");
+const backgroundColor = document.querySelector("#qr-background");
+const qrSize = document.querySelector("#qr-size");
+
 let currentDownloadUrl = null;
 
-// Show the fields belonging to the selected QR type.
+// Show fields belonging to the selected QR type.
 function updateFields() {
   const selectedType = typeSelect.value;
 
@@ -31,7 +34,7 @@ function updateWifiPassword() {
   const passwordRequired = wifiSelected && wifiSecurity.value !== "nopass";
 
   wifiPassword.required = passwordRequired;
-  wifiPassword.disabled = !wifiSelected || !passwordRequired;
+  wifiPassword.disabled = !passwordRequired;
 
   wifiPassword.placeholder = passwordRequired
     ? "Wi-Fi password"
@@ -49,6 +52,39 @@ function clearPreviousResult() {
   }
 }
 
+// Generate SVG using the QR matrix and selected colors.
+function createCustomizedSvg(qr) {
+  const count = qr.getModuleCount();
+  const margin = 4;
+  const cellSize = Number(qrSize.value);
+  const totalSize = count + margin * 2;
+
+  let path = "";
+
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      if (qr.isDark(row, col)) {
+        path += `M${col + margin},${row + margin}h1v1h-1z`;
+      }
+    }
+  }
+
+  const dimension = totalSize * cellSize;
+
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="${dimension}"
+         height="${dimension}"
+         viewBox="0 0 ${totalSize} ${totalSize}"
+         shape-rendering="crispEdges">
+      <rect width="${totalSize}" height="${totalSize}"
+            fill="${backgroundColor.value}"/>
+      <path d="${path}"
+            fill="${foregroundColor.value}"/>
+    </svg>
+  `.trim();
+}
+
 function generateQR() {
   clearPreviousResult();
 
@@ -63,14 +99,11 @@ function generateQR() {
     qr.addData(payload, "Byte");
     qr.make();
 
-    const svg = qr.createSvgTag({
-      cellSize: 6,
-      margin: 4,
-    });
+    const customizedSvg = createCustomizedSvg(qr);
 
-    preview.innerHTML = svg;
+    preview.innerHTML = customizedSvg;
 
-    const blob = new Blob([svg], {
+    const blob = new Blob([customizedSvg], {
       type: "image/svg+xml;charset=utf-8",
     });
 

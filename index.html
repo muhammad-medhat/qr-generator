@@ -113,6 +113,30 @@
               data-required
               placeholder="https://instagram.com/username" />
           </fieldset>
+
+          <section class="design-options">
+            <h2>QR Code Design</h2>
+
+            <div class="design-control">
+              <label for="qr-foreground">QR Color</label>
+              <input type="color" id="qr-foreground" value="#000000" />
+            </div>
+
+            <div class="design-control">
+              <label for="qr-background">Background Color</label>
+              <input type="color" id="qr-background" value="#ffffff" />
+            </div>
+
+            <div class="design-control">
+              <label for="qr-size">QR Code Size</label>
+              <select id="qr-size">
+                <option value="4">Small</option>
+                <option value="6" selected>Medium</option>
+                <option value="8">Large</option>
+                <option value="10">Extra Large</option>
+              </select>
+            </div>
+          </section>
         </div>
 
         <button type="submit">Generate QR Code</button>

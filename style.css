@@ -8,44 +8,103 @@ html {
 }
 
 body {
-  width: min(36rem, calc(100% - 2rem));
-  margin: clamp(2rem, 10vh, 6rem) auto;
-  padding: clamp(1.25rem, 5vw, 2rem);
-  background: #fff;
-  border: 1px solid #dbe3ed;
-  border-radius: 1rem;
-  box-shadow: 0 12px 36px rgb(15 23 42 / 8%);
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
   color: #172033;
   font:
     1rem/1.5 system-ui,
     sans-serif;
 }
 
-#qr-form {
+.app {
+  width: min(76rem, 100%);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
+  gap: 2rem;
+  align-items: start;
+
+  background: #fff;
+  border: 1px solid #dbe3ed;
+  border-radius: 1rem;
+  box-shadow: 0 12px 36px rgb(15 23 42 / 8%);
+}
+
+.app > header {
+  grid-column: 1 / -1;
+}
+
+.app h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.app header p {
+  margin: 0.4rem 0 0;
+  color: #64748b;
+}
+
+#qr-form {
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
 }
 
 #qr-form label {
-  font-weight: 650;
+  font-weight: 600;
 }
 
-#url {
+#qr-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+#qr-form select,
+#qr-form input,
+#qr-form textarea {
   width: 100%;
   min-width: 0;
   min-height: 3rem;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid #94a3b8;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #cbd5e1;
   border-radius: 0.6rem;
   color: inherit;
+  background: #fff;
   font: inherit;
+}
+
+#qr-form input[type="color"] {
+  min-height: 3rem;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+#qr-form textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+#qr-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#qr-form fieldset[hidden] {
+  display: none;
 }
 
 #qr-form button,
 #download {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: 3rem;
   padding: 0.65rem 1.1rem;
   border: 0;
@@ -58,34 +117,59 @@ body {
 
 #qr-form button {
   background: #1d4ed8;
-  color: #fff;
+  color: white;
 }
 
 #qr-form button:hover {
   background: #1e40af;
 }
 
-:where(input, button, a):focus-visible {
-  outline: 3px solid #2563eb;
-  outline-offset: 3px;
+.design-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+}
+
+.design-options h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.design-control {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+#result {
+  min-width: 0;
+  min-height: 20rem;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 1rem;
+  background: #f8fafc;
+  text-align: center;
 }
 
 #preview:not(:empty) {
   display: grid;
   place-items: center;
-  margin-top: 1.5rem;
-  padding: 1rem 0;
-  border-top: 1px solid #dbe3ed;
+  margin-bottom: 1.5rem;
 }
 
 #preview svg {
   display: block;
-  max-width: 100%;
+  width: min(100%, 24rem);
   height: auto;
 }
 
 #download {
-  width: 100%;
   background: #ecfdf5;
   color: #065f46;
 }
@@ -104,72 +188,30 @@ body {
   color: #a12b20;
 }
 
-@media (min-width: 36rem) {
-  #qr-form {
-    grid-template-columns: minmax(0, 1fr) auto;
+:where(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 48rem) {
+  body {
+    padding: 1rem;
   }
 
-  #qr-form label {
-    grid-column: 1 / -1;
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
-}
 
-/* Form controls */
-#qr-form select,
-#qr-form input,
-#qr-form textarea {
-  width: 100%;
-  min-width: 0;
-  min-height: 3rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid #94a3b8;
-  border-radius: 0.6rem;
-  color: inherit;
-  background: #fff;
-  font: inherit;
-}
+  .app > header {
+    grid-column: 1;
+  }
 
-#qr-form textarea {
-  min-height: 6rem;
-  resize: vertical;
-}
+  .design-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-#qr-form fieldset {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0;
-  border: 0;
-}
-
-#qr-form fieldset[hidden] {
-  display: none;
-}
-
-#qr-form button {
-  width: 100%;
-}
-
-#qr-form select:focus,
-#qr-form input:focus,
-#qr-form textarea:focus {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-#result {
-  margin-top: 1.5rem;
-}
-
-#preview svg {
-  width: min(100%, 20rem);
-  height: auto;
-  background: white;
-}
-
-#download {
-  margin-top: 1rem;
-}
-
-#download[hidden] {
-  display: none;
+  .design-options h2 {
+    grid-column: 1;
+  }
 }
