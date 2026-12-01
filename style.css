@@ -215,3 +215,35 @@ body {
     grid-column: 1;
   }
 }
+
+/* Logo customization */
+#qr-logo {
+  min-height: auto;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+#qr-logo-size {
+  min-height: auto;
+  padding: 0;
+  accent-color: #1d4ed8;
+  cursor: pointer;
+}
+
+#remove-logo {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+#remove-logo:hover {
+  background: #fecaca;
+}
+
+#remove-logo[hidden] {
+  display: none;
+}
+
+.design-control output {
+  color: #1d4ed8;
+  font-weight: 700;
+}

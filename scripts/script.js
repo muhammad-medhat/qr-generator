@@ -10,7 +10,13 @@ const foregroundColor = document.querySelector("#qr-foreground");
 const backgroundColor = document.querySelector("#qr-background");
 const qrSize = document.querySelector("#qr-size");
 
+const logoInput = document.querySelector("#qr-logo");
+const logoSize = document.querySelector("#qr-logo-size");
+const logoSizeValue = document.querySelector("#qr-logo-size-value");
+const removeLogoButton = document.querySelector("#remove-logo");
+
 let currentDownloadUrl = null;
+let logoDataUrl = null;
 
 // Show fields belonging to the selected QR type.
 function updateFields() {
@@ -52,7 +58,7 @@ function clearPreviousResult() {
   }
 }
 
-// Generate SVG using the QR matrix and selected colors.
+// Build the QR SVG with selected colors and optional logo.
 function createCustomizedSvg(qr) {
   const count = qr.getModuleCount();
   const margin = 4;
@@ -71,6 +77,36 @@ function createCustomizedSvg(qr) {
 
   const dimension = totalSize * cellSize;
 
+  let logoMarkup = "";
+
+  if (logoDataUrl) {
+    const logoBox = totalSize * (Number(logoSize.value) / 100);
+    const logoImageSize = logoBox * 0.76;
+
+    const center = totalSize / 2;
+    const boxPosition = center - logoBox / 2;
+    const imagePosition = center - logoImageSize / 2;
+
+    logoMarkup = `
+      <rect
+        x="${boxPosition}"
+        y="${boxPosition}"
+        width="${logoBox}"
+        height="${logoBox}"
+        rx="${logoBox * 0.15}"
+        fill="#ffffff"
+      />
+      <image
+        href="${logoDataUrl}"
+        x="${imagePosition}"
+        y="${imagePosition}"
+        width="${logoImageSize}"
+        height="${logoImageSize}"
+        preserveAspectRatio="xMidYMid meet"
+      />
+    `;
+  }
+
   return `
     <svg xmlns="http://www.w3.org/2000/svg"
          width="${dimension}"
@@ -81,6 +117,7 @@ function createCustomizedSvg(qr) {
             fill="${backgroundColor.value}"/>
       <path d="${path}"
             fill="${foregroundColor.value}"/>
+      ${logoMarkup}
     </svg>
   `.trim();
 }
@@ -118,6 +155,88 @@ function generateQR() {
     status.textContent = error.message || "Unable to generate QR code.";
   }
 }
+function updateLivePreview() {
+  // Only update if a QR code has already been generated.
+  if (!preview.querySelector("svg")) {
+    return;
+  }
+
+  try {
+    const type = typeSelect.value;
+    const data = Object.fromEntries(new FormData(form));
+    const payload = buildQrPayload(type, data);
+
+    const qr = qrcode(0, "H");
+    qr.addData(payload, "Byte");
+    qr.make();
+
+    const customizedSvg = createCustomizedSvg(qr);
+
+    preview.innerHTML = customizedSvg;
+
+    // Refresh the SVG download too.
+    if (currentDownloadUrl) {
+      URL.revokeObjectURL(currentDownloadUrl);
+    }
+
+    const blob = new Blob([customizedSvg], {
+      type: "image/svg+xml;charset=utf-8",
+    });
+
+    currentDownloadUrl = URL.createObjectURL(blob);
+    download.href = currentDownloadUrl;
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+// Load and validate the selected logo.
+logoInput.addEventListener("change", () => {
+  const file = logoInput.files[0];
+
+  if (!file) return;
+
+  if (!["image/png", "image/jpeg"].includes(file.type)) {
+    status.textContent = "Please select a PNG or JPEG image.";
+    logoInput.value = "";
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    status.textContent = "Logo must be smaller than 2 MB.";
+    logoInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    logoDataUrl = reader.result;
+    removeLogoButton.hidden = false;
+    status.textContent = "Logo loaded.";
+    updateLivePreview();
+  };
+
+  reader.onerror = () => {
+    status.textContent = "Unable to read the selected logo.";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+// Remove the uploaded logo.
+removeLogoButton.addEventListener("click", () => {
+  logoDataUrl = null;
+  logoInput.value = "";
+  removeLogoButton.hidden = true;
+  updateLivePreview();
+});
+
+// Update the displayed logo percentage.
+logoSize.addEventListener("input", () => {
+  logoSizeValue.textContent = `${logoSize.value}%`;
+  updateLivePreview();
+});
 
 // Events
 typeSelect.addEventListener("change", () => {
@@ -139,3 +258,16 @@ form.addEventListener("submit", (event) => {
 
 // Initial state
 updateFields();
+
+// Live design updates
+foregroundColor.addEventListener("input", updateLivePreview);
+
+backgroundColor.addEventListener("input", updateLivePreview);
+
+qrSize.addEventListener("change", updateLivePreview);
+
+logoSize.addEventListener("change", updateLivePreview);
+// logoSize.addEventListener("input", () => {
+//   logoSizeValue.textContent = `${logoSize.value}%`;
+//   updateLivePreview();
+// });

@@ -136,6 +136,30 @@
                 <option value="10">Extra Large</option>
               </select>
             </div>
+
+            <div class="design-control">
+              <label for="qr-logo">Center Logo (PNG or JPEG)</label>
+              <input type="file" id="qr-logo" accept="image/png,image/jpeg" />
+            </div>
+
+            <div class="design-control">
+              <label for="qr-logo-size">
+                Logo Size: <output id="qr-logo-size-value">18%</output>
+              </label>
+              <input
+                type="range"
+                id="qr-logo-size"
+                min="12"
+                max="22"
+                step="1"
+                value="18" />
+            </div>
+
+            <div class="design-control">
+              <button type="button" id="remove-logo" hidden>
+                Remove Logo
+              </button>
+            </div>
           </section>
         </div>
 
